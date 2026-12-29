@@ -414,16 +414,20 @@ export function AppSidebar({
         <div className="rail-settings">
           <nav className="rail-list">
             {/* Local fork addition: cross-link to Model Hub on the same host.
-                Model Hub binds 127.0.0.1:8000 on the head node (2026-11-30 risk decision),
-                so when the page is opened via loopback (e.g. through the `ssh -N model-hub`
-                tunnel's http://127.0.0.1:18000/) we point at the tunnel port instead of :8000,
-                which would be refused. Remote access (Tailscale/LAN IP) keeps :8000 via
-                `ssh -R 18000:127.0.0.1:18000` reverse-forwarding when the tunnel is up. */}
+                Model Hub binds 127.0.0.1:8000 on the head node (2026-11-30 risk decision), so a
+                remote :8000 request dies at the head's loopback. The `ssh model-hub` tunnel's
+                RemoteForward also exposes it as 127.0.0.1:18000 *on the head*: opening
+                http://<head-ip>:18000/ keeps the request on the viewer machine (nothing listens
+                there unless it's the head), so we go through the head instead — the head's own
+                loopback :18000 is forwarded through the tunnel to Model Hub :8000.
+                Opened via loopback already means the local tunnel port answers directly. */}
             <a
               href={(() => {
                 const h = window.location.hostname;
-                const viaTunnel = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
-                return viaTunnel ? 'http://127.0.0.1:18000/' : `http://${h}:18000/`;
+                const loopback = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
+                if (loopback) return 'http://127.0.0.1:18000/';
+                const headIp = h.split('.').length === 4 ? h : '100.111.85.69';
+                return `http://127.0.0.1:18000/?via=${encodeURIComponent(h)}&head=${headIp}`;
               })()}
               target="_blank"
               rel="noopener noreferrer"
