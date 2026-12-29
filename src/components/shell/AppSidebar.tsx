@@ -422,12 +422,14 @@ export function AppSidebar({
                 loopback :18000 is forwarded through the tunnel to Model Hub :8000.
                 Opened via loopback already means the local tunnel port answers directly. */}
             <a
-              href={(() => {
-                const h = window.location.hostname;
-                const loopback = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
-                if (loopback) return 'http://127.0.0.1:18000/';
-                return `http://${h}:18000/`;
-              })()}
+              href={
+                settings?.modelHubUrl?.trim() ||
+                (() => {
+                  const h = window.location.hostname;
+                  const loopback = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
+                  return loopback ? 'http://127.0.0.1:18000/' : `http://${h}:18000/`;
+                })()
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="rail-item"
