@@ -97,6 +97,12 @@ const DEFAULTS = Object.freeze({
    * A missing or out-of-range value becomes 12 hours. There is no unlimited value.
    */
   occupancyMaxAgeMs: 12 * 60 * 60 * 1000,
+  /**
+   * Base URL for the sidebar's Model Hub cross-link (e.g. http://127.0.0.1:18000/
+   * while the `ssh model-hub` tunnel is up). Empty falls back to
+   * http://<current-host>:18000/.
+   */
+  modelHubUrl: "",
 });
 
 const POLL_INTERVAL_MIN_MS = 500;
@@ -218,6 +224,8 @@ function _clampSettings(settings) {
   s.mqttEnabled = Boolean(s.mqttEnabled);
   s.mqttUrl = normalizeMqttUrl(s.mqttUrl);
   s.mqttUsername = typeof s.mqttUsername === "string" ? s.mqttUsername.trim().slice(0, 128) : "";
+  s.modelHubUrl = typeof s.modelHubUrl === "string" ? s.modelHubUrl.trim().slice(0, 256) : "";
+  if (s.modelHubUrl && !/^https?:\/\//i.test(s.modelHubUrl)) s.modelHubUrl = "";
   // Trailing slashes are normal while typing; strip them instead of rejecting.
   const prefix = typeof s.mqttTopicPrefix === "string" ? s.mqttTopicPrefix.trim().replace(/\/+$/, "") : "";
   s.mqttTopicPrefix = isValidMqttPrefix(prefix) ? prefix : DEFAULTS.mqttTopicPrefix;
