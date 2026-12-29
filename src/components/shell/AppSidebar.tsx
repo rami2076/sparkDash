@@ -44,6 +44,8 @@ interface AppSidebarProps {
   authMode?: AuthMode | null;
   /** Hide the sidebar (a strip with a show button stays behind). */
   onCollapse?: () => void;
+  /** settings.modelHubUrl — absolute base URL override for the Model Hub cross-link. */
+  modelHubUrl?: string;
 }
 
 /**
@@ -178,6 +180,7 @@ export function AppSidebar({
   refreshInterval,
   authMode = null,
   onCollapse,
+  modelHubUrl,
 }: AppSidebarProps) {
   const [items, setItems] = useState<string[]>(() => sparks.map((s) => s.id));
   const [dragging, setDragging] = useState(false);
@@ -423,7 +426,7 @@ export function AppSidebar({
                 Opened via loopback already means the local tunnel port answers directly. */}
             <a
               href={
-                settings?.modelHubUrl?.trim() ||
+                modelHubUrl?.trim() ||
                 (() => {
                   const h = window.location.hostname;
                   const loopback = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
