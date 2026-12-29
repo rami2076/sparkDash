@@ -423,7 +423,7 @@ export function AppSidebar({
               href={(() => {
                 const h = window.location.hostname;
                 const viaTunnel = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
-                return viaTunnel ? 'http://127.0.0.1:18000/' : `http://${h}:8000/`;
+                return viaTunnel ? 'http://127.0.0.1:18000/' : `http://${h}:18000/`;
               })()}
               target="_blank"
               rel="noopener noreferrer"
