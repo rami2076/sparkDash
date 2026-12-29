@@ -921,6 +921,12 @@ export interface InferenceActivity {
 export interface Settings {
   /** Read-only server capability; configured through environment variables. */
   inferenceActivityEnabled?: boolean;
+  /**
+   * Base URL for the sidebar's Model Hub cross-link (e.g. http://127.0.0.1:18000/
+   * while the `ssh model-hub` tunnel is up). Empty falls back to
+   * http://<current-host>:18000/.
+   */
+  modelHubUrl?: string;
   pollIntervalMs: number;
   defaultLlmPort: number;
   autoHideOffline: boolean;
