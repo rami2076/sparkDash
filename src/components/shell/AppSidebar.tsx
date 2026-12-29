@@ -426,8 +426,7 @@ export function AppSidebar({
                 const h = window.location.hostname;
                 const loopback = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
                 if (loopback) return 'http://127.0.0.1:18000/';
-                const headIp = h.split('.').length === 4 ? h : '100.111.85.69';
-                return `http://127.0.0.1:18000/?via=${encodeURIComponent(h)}&head=${headIp}`;
+                return `http://${h}:18000/`;
               })()}
               target="_blank"
               rel="noopener noreferrer"
