@@ -193,6 +193,10 @@ export function SettingsDialog({ open, onClose, onSaved, onOpenHarness }: Settin
       setInvalidTimeZone(settings.timeZone);
       return;
     }
+    if (settings.modelHubUrl && settings.modelHubUrl.trim() && !/^https?:\/\//i.test(settings.modelHubUrl.trim())) {
+      setError(`"${settings.modelHubUrl}" is not an http(s) URL — leave it empty to use http://<host>:18000/.`);
+      return;
+    }
     if (settings.mqttUrl && !/^(mqtt|ws)s?:\/\//i.test(settings.mqttUrl.trim())) {
       // The server would silently clear it; say so instead.
       setError(`"${settings.mqttUrl}" is not a broker URL — use mqtt://host:1883 (or mqtts://, ws://, wss://), or clear the field.`);
@@ -507,6 +511,22 @@ export function SettingsDialog({ open, onClose, onSaved, onOpenHarness }: Settin
                   spellCheck={false}
                   autoComplete="off"
                   onChange={(e) => update({ mqttTopicPrefix: e.target.value })}
+                  className="field-input"
+                />
+              </SettingRow>
+              <SettingRow
+                title="Model Hub URL"
+                help="Base URL for the sidebar's Model Hub link. Set http://127.0.0.1:18000/ while the `ssh model-hub` tunnel runs on this machine; leave empty to use http://<host>:18000/."
+                htmlFor="settings-modelhub-url"
+              >
+                <input
+                  id="settings-modelhub-url"
+                  type="text"
+                  value={settings.modelHubUrl ?? ""}
+                  placeholder="http://127.0.0.1:18000/"
+                  spellCheck={false}
+                  autoComplete="off"
+                  onChange={(e) => update({ modelHubUrl: e.target.value })}
                   className="field-input"
                 />
               </SettingRow>
