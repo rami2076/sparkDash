@@ -413,9 +413,18 @@ export function AppSidebar({
       <div className="rail-foot">
         <div className="rail-settings">
           <nav className="rail-list">
-            {/* Local fork addition: cross-link to Model Hub on the same host (:8000). */}
+            {/* Local fork addition: cross-link to Model Hub on the same host.
+                Model Hub binds 127.0.0.1:8000 on the head node (2026-11-30 risk decision),
+                so when the page is opened via loopback (e.g. through the `ssh -N model-hub`
+                tunnel's http://127.0.0.1:18000/) we point at the tunnel port instead of :8000,
+                which would be refused. Remote access (Tailscale/LAN IP) keeps :8000 via
+                `ssh -R 18000:127.0.0.1:18000` reverse-forwarding when the tunnel is up. */}
             <a
-              href={`http://${window.location.hostname}:8000/`}
+              href={(() => {
+                const h = window.location.hostname;
+                const viaTunnel = h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1';
+                return viaTunnel ? 'http://127.0.0.1:18000/' : `http://${h}:8000/`;
+              })()}
               target="_blank"
               rel="noopener noreferrer"
               className="rail-item"
